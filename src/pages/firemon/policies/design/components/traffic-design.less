@@ -1,0 +1,15 @@
+.fm-batch-review-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.fm-batch-review-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; font-size: 12px; }
+.fm-batch-value-cell { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
+.fm-batch-review-value { min-width: 0; flex: 1; margin: 0 !important; white-space: pre-line; overflow-wrap: anywhere; font-size: 13px; }
+.fm-batch-row-actions { display: flex; align-items: center; gap: 4px; }
+.fm-batch-review-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--fw-border); padding-top: 20px; margin-top: 20px; }
+.fm-batch-command-preview { background: var(--fw-fill); border-radius: 8px; padding: 16px; max-height: 440px; overflow: auto; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.7; }
+.fm-simple-design { min-width: 0; max-width: 1120px; margin-inline: auto; }
+.fm-simple-design-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.fm-simple-design-heading h5 { margin: 0; }
+.fm-simple-design-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fm-simple-design-description { margin-top: 8px; }
+.fm-simple-design-note { margin: 16px 0 0; color: var(--fw-secondary); font-size: 13px; }
+@media (max-width: 700px) { .fm-simple-design-fields { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 600px) { .fm-batch-review-actions > button { flex: 1; } }

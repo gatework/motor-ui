@@ -1,0 +1,430 @@
+import type {
+  FirewallDevice,
+  FirewallObject,
+  GovernanceFinding,
+  PolicyRule,
+} from '../../../src/services/motor/firemon/types';
+
+/** Isolated fixture only. No request to Motor, no device credentials, no deployment. */
+export const devices: FirewallDevice[] = [
+  {
+    id: 201,
+    instanceId: 101,
+    name: '北京 · 生产边界 HA',
+    vendor: 'Palo Alto',
+    model: 'PA-3220',
+    location: '北京数据中心',
+    mode: '主备',
+    memberCount: 2,
+    member: 'BJ-EDGE-FW01',
+    context: 'vsys1',
+    collection: '已采集',
+    consistency: '一致',
+    snapshotId: 7001,
+    capturedAt: '2026-12-07 10:42',
+  },
+  {
+    id: 202,
+    instanceId: 102,
+    name: '上海 · 核心出口 HA',
+    vendor: 'Fortinet',
+    model: 'FortiGate 200F',
+    location: '上海数据中心',
+    mode: '主备',
+    memberCount: 2,
+    member: 'SH-CORE-FW01',
+    context: 'root',
+    collection: '部分采集',
+    consistency: '未知',
+    snapshotId: 7002,
+    capturedAt: '2026-12-07 10:36',
+  },
+  {
+    id: 203,
+    instanceId: 103,
+    name: '北京 · 办公网防火墙',
+    vendor: 'Huawei',
+    model: 'USG6650',
+    location: '北京总部',
+    mode: '单机',
+    memberCount: 1,
+    member: 'BJ-OFFICE-FW01',
+    context: 'public',
+    collection: '已采集',
+    consistency: '不适用',
+    snapshotId: 7003,
+    capturedAt: '2026-12-07 10:25',
+  },
+  {
+    id: 204,
+    instanceId: 104,
+    name: '深圳 · 分支防火墙',
+    vendor: 'Palo Alto',
+    model: 'PA-440',
+    location: '深圳分支',
+    mode: '单机',
+    memberCount: 1,
+    member: 'SZ-BRANCH-FW01',
+    context: 'vsys1',
+    collection: '待采集',
+    consistency: '不适用',
+    snapshotId: null,
+    capturedAt: '—',
+  },
+];
+export const rules: PolicyRule[] = [
+  {
+    id: 4101,
+    position: 12,
+    name: 'PAY-APP-TO-DB',
+    from: 'APP',
+    to: 'DATABASE',
+    source: 'PAY_APP_NET',
+    destination: 'PAY_DB',
+    service: 'TCP/3306',
+    action: 'allow',
+    status: 'enabled',
+    log: true,
+    reference: 'direct',
+    paths: ['源地址 → PAY_APP_NET'],
+  },
+  {
+    id: 4104,
+    position: 18,
+    name: 'PAY-TO-API',
+    from: 'APP',
+    to: 'DMZ',
+    source: 'PAYMENT_SERVERS',
+    destination: 'API_GATEWAY',
+    service: 'TCP/443',
+    action: 'allow',
+    status: 'enabled',
+    log: true,
+    reference: 'group',
+    paths: ['源地址 → PAYMENT_SERVERS → PAY_APP_NET'],
+  },
+  {
+    id: 4108,
+    position: 24,
+    name: 'PAY-SERVICE-SYNC',
+    from: 'APP',
+    to: 'APP',
+    source: 'PAY_APP_NET',
+    destination: 'PROD_APPLICATIONS',
+    service: 'TCP/8443',
+    action: 'allow',
+    status: 'enabled',
+    log: true,
+    reference: 'both',
+    paths: [
+      '源地址 → PAY_APP_NET',
+      '目的地址 → PROD_APPLICATIONS → PAYMENT_SERVERS → PAY_APP_NET',
+    ],
+  },
+  {
+    id: 4109,
+    position: 29,
+    name: 'DB-MAINTENANCE',
+    from: 'MGMT',
+    to: 'DATABASE',
+    source: 'BASTION_HOST',
+    destination: 'PAY_DB',
+    service: 'TCP/22',
+    action: 'allow',
+    status: 'enabled',
+    log: true,
+  },
+  {
+    id: 4115,
+    position: 36,
+    name: 'MONITOR-PAYMENT',
+    from: 'MGMT',
+    to: 'APP',
+    source: 'MONITOR_NET',
+    destination: 'PAYMENT_SERVERS',
+    service: 'TCP/9100',
+    action: 'allow',
+    status: 'enabled',
+    log: true,
+    reference: 'group',
+    paths: ['目的地址 → PAYMENT_SERVERS → PAY_APP_NET'],
+  },
+  {
+    id: 4120,
+    position: 42,
+    name: 'LEGACY-APP-ALLOW',
+    from: 'APP',
+    to: 'DMZ',
+    source: 'any',
+    destination: 'any',
+    service: 'any',
+    action: 'allow',
+    status: 'disabled',
+    log: false,
+  },
+  {
+    id: 4199,
+    position: 99,
+    name: 'DEFAULT-DENY',
+    from: 'any',
+    to: 'any',
+    source: 'any',
+    destination: 'any',
+    service: 'any',
+    action: 'deny',
+    status: 'enabled',
+    log: true,
+  },
+];
+const refs = (
+  securityPolicies: number,
+  directPolicies = securityPolicies,
+  indirectPolicies = 0,
+  natPolicies = 0,
+  parentGroups = 0,
+) => ({
+  coverage: 'complete' as const,
+  securityPolicies,
+  directPolicies,
+  indirectPolicies,
+  natPolicies,
+  parentGroups,
+  otherReferences: 0,
+});
+export const objects: FirewallObject[] = [
+  {
+    id: 1001,
+    snapshotId: 7001,
+    name: 'PAY_APP_NET',
+    kind: 'address',
+    scope: 'vsys1 / local',
+    values: ['10.64.20.0/24'],
+    description: '支付应用网段',
+    references: refs(4, 2, 3, 0, 1),
+  },
+  {
+    id: 1002,
+    snapshotId: 7001,
+    name: 'PAY_DB',
+    kind: 'address',
+    scope: 'vsys1 / local',
+    values: ['10.64.30.10/32'],
+    description: '支付数据库',
+    references: refs(2),
+  },
+  {
+    id: 1003,
+    snapshotId: 7001,
+    name: 'MONITOR_NET',
+    kind: 'address',
+    scope: 'shared',
+    values: ['10.64.90.0/24'],
+    description: '监控采集网段',
+    references: refs(1),
+  },
+  {
+    id: 1004,
+    snapshotId: 7001,
+    name: 'LEGACY_CRM_NET',
+    kind: 'address',
+    scope: 'vsys1 / local',
+    values: ['10.64.70.0/24'],
+    description: '历史 CRM 地址对象',
+    references: refs(0),
+  },
+  {
+    id: 1005,
+    snapshotId: 7001,
+    name: 'PAY_PUBLIC_VIP',
+    kind: 'address',
+    scope: 'vsys1 / local',
+    values: ['203.0.113.20/32'],
+    description: '支付入口公网映射',
+    references: refs(0, 0, 0, 1),
+  },
+  {
+    id: 1006,
+    snapshotId: 7001,
+    name: 'API_GATEWAY',
+    kind: 'address',
+    scope: 'vsys1 / local',
+    values: ['10.64.40.10/32'],
+    description: 'API 网关',
+    references: refs(1),
+  },
+  {
+    id: 1007,
+    snapshotId: 7001,
+    name: 'BASTION_HOST',
+    kind: 'address',
+    scope: 'vsys1 / local',
+    values: ['10.64.90.10/32'],
+    description: '运维堡垒机',
+    references: refs(1),
+  },
+  {
+    id: 1011,
+    snapshotId: 7001,
+    name: 'PAYMENT_SERVERS',
+    kind: 'address-group',
+    scope: 'vsys1 / local',
+    values: ['PAY_APP_NET'],
+    members: ['PAY_APP_NET'],
+    description: '支付服务地址组',
+    references: refs(3, 2, 1, 0, 1),
+  },
+  {
+    id: 1012,
+    snapshotId: 7001,
+    name: 'PROD_APPLICATIONS',
+    kind: 'address-group',
+    scope: 'vsys1 / local',
+    values: ['PAYMENT_SERVERS'],
+    members: ['PAYMENT_SERVERS'],
+    description: '生产应用组合组',
+    references: refs(1),
+  },
+  {
+    id: 1021,
+    snapshotId: 7001,
+    name: 'MYSQL',
+    kind: 'service',
+    scope: 'vsys1 / local',
+    values: ['TCP/3306'],
+    description: 'MySQL 数据库连接',
+    references: refs(1),
+  },
+  {
+    id: 1022,
+    snapshotId: 7001,
+    name: 'HTTPS',
+    kind: 'service',
+    scope: 'shared',
+    values: ['TCP/443'],
+    description: 'HTTPS 服务',
+    references: refs(1),
+  },
+  {
+    id: 1023,
+    snapshotId: 7001,
+    name: 'PAY_SYNC',
+    kind: 'service',
+    scope: 'vsys1 / local',
+    values: ['TCP/8443'],
+    description: '服务同步端口',
+    references: refs(1),
+  },
+];
+export const findings: GovernanceFinding[] = [
+  {
+    id: 'F-01',
+    category: '未引用对象',
+    title: '历史地址对象没有已知引用',
+    target: 'LEGACY_CRM_NET',
+    severity: '低',
+    tier: 'safe',
+    evidence:
+      '快照 7001 的已覆盖引用范围内未发现安全策略、NAT、组或其他用途引用。',
+    recommendation: '选择候选后生成离线清理预览，并重新验证语义。',
+  },
+  {
+    id: 'F-02',
+    category: '停用规则',
+    title: '停用规则保留了宽泛访问定义',
+    target: 'LEGACY-APP-ALLOW',
+    severity: '中',
+    tier: 'safe',
+    evidence: '规则 #42 已停用。停用与历史流量命中是不同证据。',
+    recommendation: '确认保留原因；可加入本次清理预览。',
+  },
+  {
+    id: 'F-03',
+    category: '策略范围',
+    title: '业务访问范围需要人工确认',
+    target: 'PAY-TO-API',
+    severity: '中',
+    tier: 'review',
+    evidence: '需业务负责人确认目标范围。静态结果不能证明业务不再需要访问。',
+    recommendation: '查看规则与对象，记录复核结论后另行设计。',
+  },
+  {
+    id: 'F-04',
+    category: '命中证据',
+    title: '缺少完整 HA 命中观察窗口',
+    target: '北京 · 生产边界 HA',
+    severity: '中',
+    tier: 'unknown',
+    evidence: '当前演示无两个预期成员的连续 30 天命中证据，不能判定零命中。',
+    recommendation: '补充成员、时间窗与证据归属，保留“未知”。',
+  },
+];
+export const objectTypes = [
+  { value: 'address', label: '地址对象' },
+  { value: 'address-group', label: '地址组' },
+  { value: 'service', label: '服务对象' },
+  { value: 'service-group', label: '服务组' },
+];
+export async function listDemoObjects(params: {
+  current?: number;
+  pageSize?: number;
+  keyword?: string;
+  kind?: string;
+  instanceId?: number;
+  scope?: string;
+}) {
+  const list =
+    params.instanceId === 101
+      ? objects.filter(
+          (o) =>
+            (!params.kind || o.kind === params.kind) &&
+            (!params.keyword ||
+              `${o.name} ${o.values.join(' ')} ${o.description}`
+                .toLowerCase()
+                .includes(params.keyword.toLowerCase())) &&
+            (!params.scope || o.scope === params.scope),
+        )
+      : [];
+  const start = ((params.current ?? 1) - 1) * (params.pageSize ?? 20);
+  return {
+    data: list.slice(start, start + (params.pageSize ?? 20)),
+    total: list.length,
+    success: true,
+  };
+}
+export function getRuleReferences(objectId: number) {
+  if (objectId === 1001) return rules.filter((r) => r.reference);
+  const paths: Record<
+    number,
+    Record<number, { reference: 'direct' | 'group'; path: string }>
+  > = {
+    1002: {
+      4101: { reference: 'direct', path: '目的地址 → PAY_DB' },
+      4109: { reference: 'direct', path: '目的地址 → PAY_DB' },
+    },
+    1003: { 4115: { reference: 'direct', path: '源地址 → MONITOR_NET' } },
+    1006: { 4104: { reference: 'direct', path: '目的地址 → API_GATEWAY' } },
+    1007: { 4109: { reference: 'direct', path: '源地址 → BASTION_HOST' } },
+    1011: {
+      4104: { reference: 'direct', path: '源地址 → PAYMENT_SERVERS' },
+      4108: {
+        reference: 'group',
+        path: '目的地址 → PROD_APPLICATIONS → PAYMENT_SERVERS',
+      },
+      4115: { reference: 'direct', path: '目的地址 → PAYMENT_SERVERS' },
+    },
+    1012: {
+      4108: { reference: 'direct', path: '目的地址 → PROD_APPLICATIONS' },
+    },
+    1021: { 4101: { reference: 'direct', path: '服务 → MYSQL (TCP/3306)' } },
+    1022: { 4104: { reference: 'direct', path: '服务 → HTTPS (TCP/443)' } },
+    1023: { 4108: { reference: 'direct', path: '服务 → PAY_SYNC (TCP/8443)' } },
+  };
+  const selected = paths[objectId] ?? {};
+  return rules
+    .filter((r) => selected[r.id])
+    .map((rule) => ({
+      ...rule,
+      reference: selected[rule.id].reference,
+      paths: [selected[rule.id].path],
+    }));
+}

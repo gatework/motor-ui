@@ -1,0 +1,68 @@
+.firemon-deployments { min-width: 0; }
+.firemon-deployment-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.firemon-deployment-metric { padding: 18px 20px; background: var(--fw-surface); border: 1px solid var(--fw-border); border-radius: 8px; font: inherit; color: var(--fw-text); text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+.firemon-deployment-metric:hover, .firemon-deployment-metric:focus-visible, .firemon-deployment-metric[aria-pressed="true"] { border-color: var(--fw-primary); background: var(--fw-primary-bg); outline: none; }
+.firemon-deployment-metric-note { font-size: 12px; line-height: 1.7; color: var(--fw-secondary); margin-top: 8px; }
+.firemon-deployment-metric-label { color: var(--fw-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.firemon-deployment-metric-value { font-size: 28px; font-weight: 600; line-height: 1.3; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.firemon-deployment-toolbar { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; }
+.firemon-deployment-search { width: 320px; max-width: 100%; }
+.firemon-deployment-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-width: 0; max-width: 100%; }
+.firemon-deployment-number { font-size: 12px; color: var(--fw-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-top: 5px; }
+.firemon-deployment-link { padding: 0; height: auto; text-align: left; white-space: normal; font-weight: 500; line-height: 1.7; }
+.firemon-deployment-table-note { font-size: 12px; color: var(--fw-secondary); padding-top: 14px; display: flex; align-items: center; gap: 8px; }
+.firemon-deployment-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; align-items: start; }
+.firemon-deployment-main, .firemon-deployment-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.firemon-deployment-intent { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) minmax(130px, .7fr); gap: 18px; align-items: center; padding: 2px 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--fw-border); }
+.firemon-deployment-field-label { display: block; color: var(--fw-secondary); font-size: 12px; margin-bottom: 7px; }
+.firemon-deployment-field-value { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.firemon-deployment-arrow { color: var(--fw-tertiary); }
+.firemon-deployment-task { padding: 18px 20px; border: 1px solid var(--fw-border); border-radius: 8px; }
+.firemon-deployment-task + .firemon-deployment-task { margin-top: 16px; }
+.firemon-deployment-task-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+.firemon-deployment-target { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.firemon-deployment-target-icon { width: 38px; height: 38px; display: grid; place-items: center; color: var(--fw-primary); background: var(--fw-primary-bg); border-radius: 8px; font-size: 19px; flex: none; }
+.firemon-deployment-target-name { font-weight: 600; line-height: 1.7; }
+.firemon-deployment-task-meta { font-size: 12px; color: var(--fw-secondary); line-height: 1.8; margin-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.firemon-deployment-task-id { max-width: 100%; word-break: break-all; }
+.firemon-deployment-task-error { margin-top: 16px; }
+.firemon-deployment-action-note { font-size: 12px; color: var(--fw-secondary); line-height: 1.8; margin: 12px 0 18px; }
+.firemon-deployment-action-group { display: flex; flex-direction: column; gap: 10px; }
+.firemon-deployment-scenario { margin-bottom: 16px; }
+.firemon-deployment-current-actor { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.firemon-deployment-actor-icon { width: 36px; height: 36px; display: grid; place-items: center; background: var(--fw-fill); color: var(--fw-primary); border-radius: 50%; }
+.firemon-deployment-status-summary { padding: 14px 16px; background: var(--fw-fill); border: 1px solid var(--fw-border); border-radius: 6px; margin-bottom: 16px; line-height: 1.8; }
+.firemon-deployment-status-summary strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.firemon-deployment-status-summary p { margin: 0; color: var(--fw-secondary); font-size: 12px; }
+.firemon-deployment-approval-note { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fw-border); color: var(--fw-secondary); font-size: 12px; line-height: 1.8; }
+.firemon-deployment-log-time { font-size: 12px; color: var(--fw-tertiary); font-variant-numeric: tabular-nums; }
+.firemon-deployment-log-message { line-height: 1.8; }
+.firemon-deployment-log-scope { color: var(--fw-secondary); font-size: 12px; margin-top: 3px; }
+.firemon-deployment-command { margin: 0; padding: 18px; background: var(--fw-fill); border: 1px solid var(--fw-border); border-radius: 6px; font: 12px/1.9 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; max-height: 420px; }
+.firemon-deployment-plan-note { font-size: 12px; color: var(--fw-secondary); margin-bottom: 16px; }
+.firemon-deployment-evidence { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.firemon-deployment-event { border-left: 2px solid var(--fw-border); padding-left: 13px; }
+.firemon-deployment-event-title { font-size: 13px; font-weight: 500; line-height: 1.6; }
+.firemon-deployment-event-detail { font-size: 12px; color: var(--fw-secondary); line-height: 1.7; margin-top: 3px; }
+.firemon-deployment-order-scope { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.firemon-deployment-screen-note { color: var(--fw-tertiary); font-size: 12px; line-height: 1.8; margin-top: 18px; }
+@media (max-width: 1180px) {
+  .firemon-deployment-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
+  .firemon-deployment-intent { gap: 12px; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr); }
+  .firemon-deployment-service { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .firemon-deployment-layout { display: flex; flex-direction: column; }
+  .firemon-deployment-main, .firemon-deployment-side { width: 100%; }
+  .firemon-deployment-side { order: -1; }
+  .firemon-deployment-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .firemon-deployment-metrics { gap: 10px; }
+  .firemon-deployment-metric { padding: 14px; }
+  .firemon-deployment-task { padding: 14px; }
+  .firemon-deployment-task-heading { flex-direction: column; }
+  .firemon-deployment-intent { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .firemon-deployment-arrow { display: none; }
+  .firemon-deployment-service { grid-column: auto; }
+}
