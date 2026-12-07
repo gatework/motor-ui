@@ -35,8 +35,13 @@ export function useFiremonChangeWorkspace({
     queryFn: ({ signal }) => listChangeOrders(actorId, scope, signal),
     enabled: enabled && actorId > 0,
     staleTime: 10000,
-    refetchInterval: (q) =>
-      q.state.data?.orders.some((o) => o.status === 'running') ? 4000 : false,
+    refetchInterval: (q) => {
+      const orders = q.state.data?.orders;
+      if (orders?.some((order) => order.status === 'running')) return 4000;
+      return orders?.some((order) => order.status === 'pending_approval')
+        ? 10000
+        : false;
+    },
   });
   const base = query.data?.orders.find((o) => o.id === orderId);
   const detail = useQuery({

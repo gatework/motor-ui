@@ -110,6 +110,54 @@ it('maps the server administrator claim independently and rotates the token afte
   expect(getToken()).toBeUndefined();
 });
 
+it('discards a password response after signing out', async () => {
+  setToken('original');
+  const response = Promise.withResolvers<Response>();
+  fetcher.mockReturnValueOnce(response.promise);
+  const change = changeAccountPassword({
+    oldPassword: 'previous',
+    newPassword: 'replacement',
+  });
+  respond(null);
+  await signOut();
+  response.resolve(Response.json({ code: 200, data: { token: 'rotated' } }));
+  await expect(change).rejects.toMatchObject({ reason: 'session_changed' });
+  expect(getToken()).toBeUndefined();
+});
+
+it('keeps a new session when older password and logout responses arrive', async () => {
+  setToken('original');
+  const passwordResponse = Promise.withResolvers<Response>();
+  const logoutResponse = Promise.withResolvers<Response>();
+  fetcher
+    .mockReturnValueOnce(passwordResponse.promise)
+    .mockReturnValueOnce(logoutResponse.promise);
+  const change = changeAccountPassword({
+    oldPassword: 'previous',
+    newPassword: 'replacement',
+  });
+  const logout = signOut();
+  expect(getToken()).toBeUndefined();
+  expect(
+    new Headers(fetcher.mock.calls[1][1]?.headers).get('Authorization'),
+  ).toBe('Bearer original');
+
+  respond({ token: 'original' });
+  await login({
+    username: 'case',
+    password: 'replacement',
+    captchaId: 'captcha',
+    captcha: '0123',
+  });
+  passwordResponse.resolve(
+    Response.json({ code: 200, data: { token: 'rotated' } }),
+  );
+  await expect(change).rejects.toMatchObject({ reason: 'session_changed' });
+  logoutResponse.resolve(Response.json({ code: 401 }, { status: 401 }));
+  await expect(logout).rejects.toMatchObject({ status: 401 });
+  expect(getToken()).toBe('original');
+});
+
 it('sends recovery credentials only in public POST bodies and clears the old session after redemption', async () => {
   setToken('stale');
   respond({ cooldownSeconds: 60 });

@@ -171,6 +171,87 @@ test.describe('真实快照治理与区域范围', () => {
     await expect(finding).toContainText('待处理');
   });
 
+  test('治理结果回读前，连续保存的端口和服务端规则版本均保留', async ({
+    page,
+  }) => {
+    await page.goto(`${path('governance')}&tab=controls`);
+    await page.getByRole('button', { name: '高危端口库' }).click();
+    const library = page.getByRole('dialog', { name: '高危端口库' });
+    await expect(
+      library.getByRole('button', { name: '编辑 SSH', exact: true }),
+    ).toBeVisible();
+
+    const refresh = Promise.withResolvers<void>();
+    await page.route(
+      `**/snapshots/${snapshotId}/governance*`,
+      async (route) => {
+        await refresh.promise;
+        await route.continue();
+      },
+    );
+    const saveButton = { name: '保存端口定义', exact: true } as const;
+    const save = () =>
+      page.waitForResponse(
+        (r) =>
+          r.request().method() === 'PUT' &&
+          r.url().endsWith(`/snapshots/${snapshotId}/risk-settings`),
+      );
+    try {
+      await library
+        .getByRole('button', { name: '编辑 SSH', exact: true })
+        .click();
+      const edit = page.getByRole('dialog', {
+        name: '编辑高危端口',
+        exact: true,
+      });
+      await edit.getByLabel('端口或区间').fill('2222');
+      const firstWrite = save();
+      await edit.getByRole('button', saveButton).click();
+      const first = (await (await firstWrite).json()).data;
+      await expect(edit).toBeHidden();
+      expect(
+        first.controls.some(
+          (c: { portIds: string[]; version: number }) =>
+            c.portIds?.includes('ssh') && c.version === first.version,
+        ),
+      ).toBe(true);
+
+      await library.getByRole('button', { name: '新增高危端口' }).click();
+      const add = page.getByRole('dialog', {
+        name: '新增高危端口',
+        exact: true,
+      });
+      await add.getByLabel('服务名称').fill('治理端口联调');
+      await add.getByLabel('端口或区间').fill('8443');
+      await add.getByLabel('业务用途').fill('连续保存回归验证');
+      const secondWrite = save();
+      await add.getByRole('button', saveButton).click();
+      const second = await secondWrite;
+      expect(second.ok()).toBe(true);
+      const sent = second.request().postDataJSON();
+      expect(sent.version).toBe(first.version);
+      expect(sent.controls).toEqual(
+        first.controls.map((c: { portIds?: string[] }) => ({
+          ...c,
+          portIds: c.portIds ?? [],
+        })),
+      );
+      await expect(add).toBeHidden();
+      const persisted = await call<{
+        settings: { ports: { name: string; ports: string }[] };
+      }>(`/snapshots/${snapshotId}/governance`);
+      expect(persisted.settings.ports).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name: 'SSH', ports: '2222' }),
+          expect.objectContaining({ name: '治理端口联调', ports: '8443' }),
+        ]),
+      );
+    } finally {
+      refresh.resolve();
+      await page.unrouteAll({ behavior: 'wait' });
+    }
+  });
+
   test('收敛计划只保存明确选择的候选，刷新后可查看离线验证', async ({
     page,
   }) => {

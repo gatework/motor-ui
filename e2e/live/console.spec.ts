@@ -245,6 +245,33 @@ test('同一行同时提交 TCP 和 UDP，两条需求独立成单并交由另�
     expect(approved.approvedBy).toBeTruthy();
     expect(approved.approvedBy).not.toBe(approved.createdBy);
     expect(pending.approvedBy).toBeFalsy();
+    await page.bringToFront();
+    await expect(
+      page.getByRole('button', { name: '查看本工单下发' }),
+    ).toBeVisible({ timeout: 15000 });
+
+    const execution = await page.context().newPage();
+    await session(execution);
+    const start = Date.parse(approved.windowStart);
+    const end = Date.parse(approved.windowEnd);
+    // Start more than one browser timer's maximum delay before the window.
+    const day = 24 * 60 * 60 * 1000;
+    const distant = start - 26 * day;
+    await execution.clock.install({ time: new Date(distant - 60_000) });
+    await execution.goto('/firemon/deployments?orderId=' + orders[0]);
+    const run = execution.getByRole('button', { name: '开始本工单下发' });
+    await expect(run).toBeDisabled();
+    await execution.clock.pauseAt(new Date(distant));
+    await execution.clock.fastForward(20 * day);
+    await execution.clock.fastForward(6 * day - 500);
+    await expect(run).toBeDisabled();
+    await execution.clock.runFor(500);
+    await expect(run).toBeEnabled();
+    await execution.clock.fastForward(end - start - 500);
+    await expect(run).toBeEnabled();
+    await execution.clock.runFor(500);
+    await expect(run).toBeDisabled();
+    await execution.close();
   } finally {
     await ctx.close();
   }

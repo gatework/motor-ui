@@ -236,15 +236,12 @@ export async function latestJob(
   return page.list[0] ? readJob(page.list[0].id, signal) : undefined;
 }
 
-export function governanceModels(
-  data: GovernanceRecord | undefined,
-  ledger: LedgerRule[],
-) {
-  const ports: PortDefinition[] = (data?.settings.ports ?? []).map((port) => ({
+function settingsModel(settings?: Settings) {
+  const ports: PortDefinition[] = (settings?.ports ?? []).map((port) => ({
     ...port,
     protocol: port.protocol === 'tcp' ? 'TCP' : 'UDP',
   }));
-  const controls: RiskControl[] = (data?.settings.controls ?? []).map(
+  const controls: RiskControl[] = (settings?.controls ?? []).map(
     ({ action, source, destination, ...control }) => ({
       ...control,
       portIds: control.portIds ?? [],
@@ -253,7 +250,16 @@ export function governanceModels(
       destinationNetworks: split(destination),
     }),
   );
-  const byControl = new Map(controls.map((c) => [c.id, c]));
+  return { ports, controls, settingsVersion: settings?.version };
+}
+
+export function governanceModels(
+  data: GovernanceRecord | undefined,
+  ledger: LedgerRule[],
+  savedSettings?: Settings,
+) {
+  const reviewedSettings = settingsModel(data?.settings);
+  const byControl = new Map(reviewedSettings.controls.map((c) => [c.id, c]));
   const ledgerById = new Map(ledger.map((rule) => [rule.id, rule]));
   const findings: RiskFinding[] = (data?.findings ?? []).flatMap((f) => {
     const control = byControl.get(f.controlId);
@@ -314,7 +320,14 @@ export function governanceModels(
     destinationNetworks: scopeAddresses(e.scope, 'dst'),
     services: servicesIn([e.scope]),
   }));
-  return { ports, controls, findings, exceptions };
+  // Findings and exceptions belong to the review. Editors can use a newer
+  // acknowledged revision while its review is still being refreshed.
+  const editable =
+    savedSettings &&
+    savedSettings.version > (reviewedSettings.settingsVersion ?? 0)
+      ? settingsModel(savedSettings)
+      : reviewedSettings;
+  return { ...editable, findings, exceptions };
 }
 
 const categories: Record<string, string> = {

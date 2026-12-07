@@ -27,7 +27,7 @@ import {
   Timeline,
   Typography,
 } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   type ChangeOrder,
   type DeploymentTask,
@@ -162,6 +162,25 @@ export default function DeploymentDetails({
   const { message } = App.useApp();
   const access = useAccess();
   const [pending, setPending] = useState<Action>();
+  const [windowTime, setWindowTime] = useState(Date.now);
+  const windowStart = order.windowStart
+    ? Date.parse(order.windowStart)
+    : -Infinity;
+  const windowEnd = order.windowEnd ? Date.parse(order.windowEnd) : Infinity;
+  useEffect(() => {
+    if (order.status !== 'queued') return;
+    let timer: number | undefined;
+    const update = () => {
+      const now = Date.now();
+      setWindowTime(now);
+      const next = now < windowStart ? windowStart : windowEnd;
+      if (Number.isFinite(next) && next > now)
+        timer = window.setTimeout(update, Math.min(next - now, 2_147_483_647));
+    };
+    update();
+    return () => window.clearTimeout(timer);
+  }, [order.status, windowStart, windowEnd]);
+  const inWindow = windowTime >= windowStart && windowTime < windowEnd;
   const isOwner = workspace.actor?.id === order.requester.id;
   const tasks = order.tasks.filter((task) => task.orderId === order.id);
   const otherLock = workspace.orders.find(
@@ -508,14 +527,7 @@ export default function DeploymentDetails({
                   type="primary"
                   block
                   icon={<PlayCircleOutlined />}
-                  disabled={
-                    runDisabled ||
-                    !order.executionEnabled ||
-                    (!!order.windowStart &&
-                      Date.now() < Date.parse(order.windowStart)) ||
-                    (!!order.windowEnd &&
-                      Date.now() >= Date.parse(order.windowEnd))
-                  }
+                  disabled={runDisabled || !order.executionEnabled || !inWindow}
                   loading={pending === 'run'}
                   onClick={() => void act('run')}
                 >

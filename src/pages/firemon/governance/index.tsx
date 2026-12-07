@@ -32,6 +32,7 @@ import dayjs from 'dayjs';
 import { type Key, useEffect, useMemo, useRef, useState } from 'react';
 import {
   approveException,
+  type GovernanceRecord,
   governanceModels,
   jobPending,
   cleanupCandidates as makeCandidates,
@@ -106,9 +107,11 @@ function GovernanceWorkspace({
   const { initialState } = useModel('@@initialState');
   const review = useGovernanceReview(snapshotId, initialReviewTime);
   const data = review.value;
-  const { ports, controls, findings, exceptions } = useMemo(
-    () => governanceModels(data, inventory.ledgerRules),
-    [data, inventory.ledgerRules],
+  const [savedSettings, setSavedSettings] =
+    useState<GovernanceRecord['settings']>();
+  const { ports, controls, settingsVersion, findings, exceptions } = useMemo(
+    () => governanceModels(data, inventory.ledgerRules, savedSettings),
+    [data, inventory.ledgerRules, savedSettings],
   );
   const now = data?.at ?? initialReviewTime ?? new Date().toISOString();
   const canManage = Boolean(
@@ -130,9 +133,9 @@ function GovernanceWorkspace({
   const [controlEdit, setControlEdit] = useState<RiskControl>();
   const [portsOpen, setPortsOpen] = useState(initialPanel === 'ports');
   useEffect(() => {
-    if (portsOpen && editedVersion.current === undefined && data)
-      editedVersion.current = data.settings.version;
-  }, [portsOpen, data]);
+    if (portsOpen && editedVersion.current === undefined)
+      editedVersion.current = settingsVersion;
+  }, [portsOpen, settingsVersion]);
   const [exceptionFilter, setExceptionFilter] = useState('all');
   const [exceptionDetail, setExceptionDetail] = useState<string>();
   const [exceptionEdit, setExceptionEdit] = useState<{
@@ -297,7 +300,7 @@ function GovernanceWorkspace({
     }
   };
   const editControl = (control: RiskControl) => {
-    editedVersion.current = data?.settings.version;
+    editedVersion.current = settingsVersion;
     setControlEdit(control);
   };
   const saveSettings = async (
@@ -306,12 +309,15 @@ function GovernanceWorkspace({
     version: number | undefined,
   ) => {
     if (!version || !data) throw new Error('当前版本尚未载入');
+    if (version !== settingsVersion)
+      throw new Error('设置已更新，请重新打开编辑器后核对修改。');
     const settings = await saveRiskSettings(
       snapshotId,
       version,
       nextPorts,
       nextControls,
     );
+    setSavedSettings(settings);
     try {
       await runRiskReview(snapshotId, settings.version);
     } catch (err) {
@@ -321,6 +327,7 @@ function GovernanceWorkspace({
     } finally {
       review.reload();
     }
+    return settings.version;
   };
   const saveControl = (next: RiskControl) =>
     act(async () => {
@@ -338,15 +345,13 @@ function GovernanceWorkspace({
   const savePort = (next: PortDefinition) =>
     act(async () => {
       const exists = ports.some((row) => row.id === next.id);
-      await saveSettings(
+      editedVersion.current = await saveSettings(
         exists
           ? ports.map((row) => (row.id === next.id ? next : row))
           : [...ports, next],
         controls,
         editedVersion.current,
       );
-      // The library remains open and subsequent edits compare against the saved revision.
-      if (editedVersion.current) editedVersion.current += 1;
       void message.success('端口定义已保存，正在重新检查');
     });
   const saveException = (next: RiskException) =>
@@ -400,7 +405,10 @@ function GovernanceWorkspace({
         setSelected([]);
         convergence.reload();
       } else {
-        await runRiskReview(snapshotId, data.settings.version);
+        await runRiskReview(
+          snapshotId,
+          settingsVersion ?? data.settings.version,
+        );
         review.reload();
       }
     });
@@ -641,7 +649,7 @@ function GovernanceWorkspace({
                 controls.map((row) =>
                   row.id === item.id ? { ...row, enabled } : row,
                 ),
-                data?.settings.version,
+                settingsVersion,
               );
               void message.success(enabled ? '已启用检查' : '已暂停检查');
             })
@@ -670,7 +678,7 @@ function GovernanceWorkspace({
                 await saveSettings(
                   ports,
                   controls.filter((c) => c.id !== item.id),
-                  data?.settings.version,
+                  settingsVersion,
                 );
                 void message.success('检查规则已删除');
               })
@@ -945,7 +953,7 @@ function GovernanceWorkspace({
                 <Button
                   icon={<SettingOutlined />}
                   onClick={() => {
-                    editedVersion.current = data?.settings.version;
+                    editedVersion.current = settingsVersion;
                     setPortsOpen(true);
                   }}
                 >
@@ -1313,12 +1321,11 @@ function GovernanceWorkspace({
           inUse={controls.flatMap((c) => c.portIds)}
           onRemove={(id) =>
             act(async () => {
-              await saveSettings(
+              editedVersion.current = await saveSettings(
                 ports.filter((p) => p.id !== id),
                 controls,
-                editedVersion.current ?? data?.settings.version,
+                editedVersion.current ?? settingsVersion,
               );
-              if (editedVersion.current) editedVersion.current += 1;
               void message.success('端口定义已删除');
             })
           }

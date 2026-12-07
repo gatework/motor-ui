@@ -117,9 +117,10 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 }
 
 export async function signOut(): Promise<void> {
-  try {
-    if (getToken()) await request('/session', { method: 'DELETE' });
-  } finally {
-    clearSession();
-  }
+  // The request captures the outgoing token before local credentials are cleared.
+  const revocation = getToken()
+    ? request('/session', { method: 'DELETE' })
+    : undefined;
+  clearSession();
+  await revocation;
 }

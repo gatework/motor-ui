@@ -1,4 +1,10 @@
-import { request, setToken } from './http';
+import {
+  getSessionGeneration,
+  getToken,
+  MotorApiError,
+  request,
+  setToken,
+} from './http';
 import { clearSession } from './session';
 
 export interface AccountProfile {
@@ -39,10 +45,14 @@ export async function changeAccountPassword(input: {
   oldPassword: string;
   newPassword: string;
 }) {
+  if (!getToken()) throw new MotorApiError(401, 'unauthenticated', '请先登录');
+  const generation = getSessionGeneration();
   const result = await request<{ token: string; expiresAt: string }>(
     '/me/password',
     { method: 'PUT', body: input },
   );
+  if (generation !== getSessionGeneration())
+    throw new MotorApiError(409, 'session_changed', '改密期间登录会话已切换。');
   setToken(result.token);
   return result;
 }

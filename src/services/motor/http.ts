@@ -21,6 +21,11 @@ export class MotorApiError extends Error {
 }
 
 const tokenKey = 'motor.accessToken';
+let sessionGeneration = 0;
+
+export function getSessionGeneration(): number {
+  return sessionGeneration;
+}
 
 export function getToken(): string | undefined {
   return sessionStorage.getItem(tokenKey) || undefined;
@@ -29,6 +34,7 @@ export function getToken(): string | undefined {
 export function setToken(token?: string): void {
   if (token) sessionStorage.setItem(tokenKey, token);
   else sessionStorage.removeItem(tokenKey);
+  sessionGeneration++;
 }
 
 export interface RequestOptions {
@@ -54,6 +60,7 @@ export async function request<T>(
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
   const token = options.skipAuth ? undefined : getToken();
+  const generation = sessionGeneration;
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const form = options.body instanceof FormData;
   if (options.body !== undefined && !form)
@@ -70,7 +77,12 @@ export async function request<T>(
     .json()
     .catch(() => undefined);
   if (!response.ok || !envelope || envelope.code !== 200) {
-    if (response.status === 401 && token && getToken() === token) {
+    if (
+      response.status === 401 &&
+      token &&
+      generation === sessionGeneration &&
+      getToken() === token
+    ) {
       setToken();
       window.dispatchEvent(new Event('motor:session-expired'));
     }
