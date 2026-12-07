@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.umi-dev-dist/
+src/.umi*/
+.swc/
+.turbopack/
+.cache/
+*.log
+test-results/
+playwright-report/
+.env.local

@@ -1,0 +1,35 @@
+.workbench { min-width: 0; color: var(--work-text); }
+.welcome { margin-bottom: 20px; }
+.welcomeMain { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.welcomeCopy { min-width: 0; flex: 1; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.metricHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--work-secondary); font-size: 13px; }
+.metricIcon { color: var(--work-primary); font-size: 19px; }
+.metricValue { font-size: 32px; line-height: 1.3; margin: 12px 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.metricFooter { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--work-secondary); font-size: 12px; }
+.mainGrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.mainColumn, .sideColumn { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.orderIdentity { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--work-secondary); }
+.meta { font-size: 12px; color: var(--work-secondary); }
+.panelFoot { display: flex; align-items: center; gap: 8px; padding: 14px 24px; color: var(--work-secondary); border-top: 1px solid var(--work-border); font-size: 12px; }
+.feedback { padding: 24px; }
+.deviceRows { display: flex; flex-direction: column; gap: 20px; }
+.deviceRow { display: flex; align-items: center; gap: 14px; min-width: 0; flex-wrap: wrap; }
+.deviceMark { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; color: var(--work-primary); background: var(--work-primary-bg); border-radius: 8px; font-size: 20px; }
+.deviceIdentity { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 190px; }
+.deviceIdentity strong { font-weight: 500; }
+.deviceIdentity span { color: var(--work-secondary); font-size: 12px; }
+.shortcutGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.shortcut { display: flex; justify-content: flex-start; width: 100%; height: auto; padding: 12px; gap: 12px; }
+.shortcut > :last-child { margin-left: auto; font-size: 12px; color: var(--work-tertiary); }
+.shortcutIcon { display: inline-flex; color: var(--work-primary); font-size: 18px; }
+.workflow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.workflow li { display: flex; align-items: flex-start; gap: 12px; }
+.workflow li > span { display: grid; place-items: center; background: var(--work-primary-bg); color: var(--work-primary); border-radius: 50%; width: 24px; height: 24px; flex-shrink: 0; font-size: 12px; }
+.workflow strong { font-size: 13px; font-weight: 500; }
+.workflow p { font-size: 12px; color: var(--work-secondary); margin: 5px 0 0; line-height: 1.8; }
+.workflowNote { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--work-secondary); margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--work-border); }
+@media(max-width:1200px) { .mainGrid { grid-template-columns: minmax(0, 1fr); } .sideColumn { display: grid; grid-template-columns: 1fr 1fr; } }
+@media(max-width:720px) { .welcomeMain > button { flex: 0 0 100%; } .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; } .sideColumn { display: flex; } .panelFoot { align-items: flex-start; } .deviceRow { gap: 10px; } }
+@media(max-width:420px) { .metrics { grid-template-columns: minmax(0,1fr); } }

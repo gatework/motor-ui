@@ -1,0 +1,38 @@
+.roleName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 0;
+}
+
+.roleKey {
+  font-size: 12px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+.grantLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(220px, 1fr);
+  gap: 24px;
+}
+
+.grantTree,
+.grantSummary {
+  min-width: 0;
+}
+
+.grantCode {
+  font-size: 12px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  overflow-wrap: anywhere;
+}
+
+.removedPermissions {
+  margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .grantLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

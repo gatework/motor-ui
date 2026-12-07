@@ -1,0 +1,78 @@
+/* Shared FireMon visual primitives. Page-specific behavior lives near its page. */
+.fw-module { min-width: 0; }
+.fw-scope { margin-bottom: 20px; }
+.fw-scope-main { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.fw-scope-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--fw-primary-bg); color: var(--fw-primary); font-size: 21px; }
+.fw-label { display: block; font-size: 12px; padding-left: 12px; }
+.fw-context-item { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+.fw-context-item > span { color: var(--fw-secondary); }
+.fw-context-item strong { font-weight: 500; color: var(--fw-text); }
+.fw-scope-foot { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--fw-border); font-size: 12px; color: var(--fw-secondary); }
+.fw-separator { padding: 0 12px; color: var(--fw-border); }
+.fw-block-gap { margin-top: 24px; }
+.fw-caption { color: var(--fw-secondary); font-size: 12px; line-height: 1.8; }
+.fw-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.fw-summary-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.fw-metric { padding: 20px 22px; background: var(--fw-surface); border-radius: var(--fw-radius, 8px); border: 1px solid var(--fw-border); }
+.fw-metric-label { color: var(--fw-secondary); font-size: 13px; margin-bottom: 8px; }
+.fw-metric-value { color: var(--fw-text); font-size: 28px; line-height: 1.2; font-weight: 600; }
+.fw-metric-note { display: block; color: var(--fw-secondary); font-size: 12px; margin-top: 10px; font-weight: normal; line-height: 1.7; }
+.fw-object-layout { display: grid; grid-template-columns: 192px minmax(0, 1fr); gap: 20px; align-items: start; }
+.fw-type-panel { background: var(--fw-surface); padding: 18px 12px; border-radius: 6px; }
+.fw-type-title { font-weight: 600; padding: 0 12px 16px; }
+.fw-type-button { width: 100%; display: flex; justify-content: space-between; border: 0; border-radius: 5px; background: transparent; color: var(--fw-secondary); padding: 12px; margin-bottom: 3px; cursor: pointer; text-align: left; }
+.fw-type-button.is-active { color: var(--fw-primary); background: var(--fw-primary-bg); font-weight: 500; }
+.fw-type-button:focus-visible { outline: 2px solid var(--fw-primary); outline-offset: 2px; }
+.fw-type-count { color: var(--fw-tertiary); font-variant-numeric: tabular-nums; }
+.fw-reference-preview { width: 420px; max-width: 75vw; }
+.fw-preview-rule { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--fw-border); }
+.fw-preview-rule:last-child { border-bottom: 0; }
+.fw-preview-index { font-size: 12px; color: var(--fw-tertiary); width: 30px; flex: none; padding-top: 4px; }
+.fw-count-link { padding: 0 6px; height: 28px; min-width: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fw-evidence { background: var(--fw-fill); border: 1px solid var(--fw-border); border-radius: 6px; padding: 16px 18px; }
+.fw-trail { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; }
+.fw-inspector-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+.fw-inspector-stat { border: 1px solid var(--fw-border); border-radius: 6px; padding: 14px; }
+.fw-inspector-stat strong { font-size: 24px; color: var(--fw-text); display: block; margin-top: 6px; }
+.fw-zone-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 20px; }
+.fw-zone-nav { background: var(--fw-surface); border-radius: 6px; padding: 18px 12px; }
+.fw-zone-item { display: block; width: 100%; border: 0; background: transparent; text-align: left; padding: 14px 12px; margin: 3px 0; border-radius: 6px; cursor: pointer; }
+.fw-zone-item.is-active { background: var(--fw-primary-bg); color: var(--fw-primary); }
+.fw-zone-sub { display: block; color: var(--fw-tertiary); margin-top: 5px; font-size: 12px; }
+.fw-zone-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.fw-steps-card { margin-bottom: 20px; }
+.fw-intent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.fw-intent-grid .wide { grid-column: 1 / -1; }
+.fw-query-result { padding: 22px; border: 1px solid var(--fw-border); border-radius: 6px; background: var(--fw-primary-bg); margin-top: 20px; }
+.fw-rule-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px 0; }
+.fw-rule-fact span { color: var(--fw-secondary); font-size: 12px; display: block; margin-bottom: 7px; }
+.fw-rule-fact strong { font-weight: 500; }
+.fw-action-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--fw-border); flex-wrap: wrap; }
+.fw-device-name { font-size: 14px; font-weight: 500; }
+.fw-kicker { color: var(--fw-secondary); font-size: 12px; letter-spacing: 0.04em; }
+.fw-breadcrumb-link { color: var(--fw-primary); cursor: pointer; }
+.fw-catalog-tabs { background: var(--fw-surface); border-radius: 6px; padding: 0 20px; margin-bottom: 16px; min-width: 0; }
+.fw-catalog-tab-label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fw-catalog-tab-count { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--fw-tertiary); }
+.fw-catalog-footnote { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 14px; color: var(--fw-secondary); font-size: 12px; }
+.fw-rule-value-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.fw-rule-value-block { padding: 14px; border: 1px solid var(--fw-border); border-radius: 6px; }
+.fw-rule-value-block > span { display: block; margin-bottom: 10px; font-size: 12px; }
+@media (max-width: 1000px) {
+  .fw-scope-main { gap: 16px; }
+  .fw-object-layout { grid-template-columns: 156px minmax(0, 1fr); }
+  .fw-zone-layout { grid-template-columns: 180px minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .fw-summary-strip { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fw-metric { padding: 14px; }
+  .fw-object-layout, .fw-zone-layout, .fw-zone-form-grid, .fw-intent-grid { display: block; }
+  .fw-type-panel { display: flex; align-items: center; gap: 4px; overflow-x: auto; margin-bottom: 14px; }
+  .fw-type-title, .fw-type-caption { display: none; }
+  .fw-type-button { flex: 0 0 auto; white-space: nowrap; width: auto; gap: 12px; margin: 0; }
+  .fw-zone-nav { margin-bottom: 14px; }
+  .fw-inspector-stats { gap: 8px; }
+  .fw-inspector-stat { padding: 10px; }
+  .fw-context-item { min-width: 120px; }
+  .fw-rule-value-grid { grid-template-columns: 1fr; }
+}
